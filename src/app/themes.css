@@ -1,0 +1,117 @@
+/*
+    Copyright (c) 2026 LITEMINT LLC
+
+    This file is part of LITEMINT project.
+    Licensed under the MIT License.
+    Author: Fred Kyung-jin Rezeau (오경진 吳景振) <hello@kyungj.in>
+*/
+
+:root[data-theme='aurora'] {
+    --lm-brand: #a78bfa;
+    --lm-primary: #a78bfa;
+    --lm-primary-hi: #c4b5fd;
+    --lm-primary-lo: #8b5cf6;
+    --lm-on-primary: #140a2a;
+    --lm-brand-rgb: 167, 139, 250;
+    --lm-bg: #0d0a17;
+    --lm-bg-deep: #08060f;
+    --lm-bg-band: #171127;
+    --lm-surface: #17122a;
+    --lm-surface-2: #201936;
+    --lm-surface-3: #2a2145;
+    --lm-glass: rgba(20, 14, 36, 0.82);
+    --lm-ctl-bg: rgba(13, 9, 24, 0.6);
+    --lm-bg-rgb: 13, 10, 23;
+    --lm-deep-rgb: 8, 6, 15;
+    --lm-shade-rgb: 16, 12, 28;
+    --lm-text-2: #b5aecb;
+    --lm-text-3: #7d7696;
+}
+
+:root[data-theme='neon'] {
+    --lm-brand: #e879f9;
+    --lm-primary: #d946ef;
+    --lm-primary-hi: #f0abfc;
+    --lm-primary-lo: #c026d3;
+    --lm-on-primary: #1e0322;
+    --lm-brand-rgb: 232, 121, 249;
+    --lm-bg: #0e0812;
+    --lm-bg-deep: #08040b;
+    --lm-bg-band: #1a0e20;
+    --lm-surface: #1a1020;
+    --lm-surface-2: #24162c;
+    --lm-surface-3: #301d3a;
+    --lm-glass: rgba(24, 12, 30, 0.82);
+    --lm-ctl-bg: rgba(14, 7, 18, 0.6);
+    --lm-bg-rgb: 14, 8, 18;
+    --lm-deep-rgb: 8, 4, 11;
+    --lm-shade-rgb: 18, 10, 24;
+    --lm-text-2: #c2adc9;
+    --lm-text-3: #8a7491;
+}
+
+:root[data-theme='emerald'] {
+    --lm-brand: #34d399;
+    --lm-primary: #34d399;
+    --lm-primary-hi: #6ee7b7;
+    --lm-primary-lo: #10b981;
+    --lm-on-primary: #022116;
+    --lm-brand-rgb: 52, 211, 153;
+    --lm-bg: #07100d;
+    --lm-bg-deep: #040a08;
+    --lm-bg-band: #0e1d17;
+    --lm-surface: #0f1a16;
+    --lm-surface-2: #15241f;
+    --lm-surface-3: #1d302a;
+    --lm-glass: rgba(10, 22, 18, 0.82);
+    --lm-ctl-bg: rgba(6, 14, 11, 0.6);
+    --lm-bg-rgb: 7, 16, 13;
+    --lm-deep-rgb: 4, 10, 8;
+    --lm-shade-rgb: 9, 20, 16;
+    --lm-text-2: #a7c4b8;
+    --lm-text-3: #6b8578;
+}
+
+:root[data-theme='sunset'] {
+    --lm-brand: #fb923c;
+    --lm-primary: #fb923c;
+    --lm-primary-hi: #fdba74;
+    --lm-primary-lo: #f97316;
+    --lm-on-primary: #2a1103;
+    --lm-brand-rgb: 251, 146, 60;
+    --lm-bg: #110c09;
+    --lm-bg-deep: #0a0705;
+    --lm-bg-band: #1f150e;
+    --lm-surface: #1c140f;
+    --lm-surface-2: #261b14;
+    --lm-surface-3: #33241a;
+    --lm-glass: rgba(28, 19, 13, 0.82);
+    --lm-ctl-bg: rgba(16, 11, 8, 0.6);
+    --lm-bg-rgb: 17, 12, 9;
+    --lm-deep-rgb: 10, 7, 5;
+    --lm-shade-rgb: 22, 15, 11;
+    --lm-text-2: #c9b5a5;
+    --lm-text-3: #8b7a6a;
+}
+
+:root[data-theme='cyberpunk'] {
+    --lm-brand: #00f0ff;
+    --lm-primary: #00f0ff;
+    --lm-primary-hi: #67f7ff;
+    --lm-primary-lo: #00b8d4;
+    --lm-on-primary: #00191c;
+    --lm-brand-rgb: 0, 240, 255;
+    --lm-bg: #050c10;
+    --lm-bg-deep: #02070a;
+    --lm-bg-band: #0a1a22;
+    --lm-surface: #0c171d;
+    --lm-surface-2: #112029;
+    --lm-surface-3: #182b36;
+    --lm-glass: rgba(8, 20, 26, 0.82);
+    --lm-ctl-bg: rgba(4, 11, 15, 0.6);
+    --lm-bg-rgb: 5, 12, 16;
+    --lm-deep-rgb: 2, 7, 10;
+    --lm-shade-rgb: 7, 16, 21;
+    --lm-text-2: #a3c3cc;
+    --lm-text-3: #64838d;
+}

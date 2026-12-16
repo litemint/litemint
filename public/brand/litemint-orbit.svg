@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="220 70 940 940">
+    <defs>
+        <path id="check" d="M285 340L515 485L735 160L815 225L535 628L278 455Z"/>
+        <path id="bolt" d="M855 262L790 605L1090 435L1035 595L916 830L750 915L975 565L715 740L665 700L720 420Z"/>
+        <!-- The orbit: a crescent, full under the mark and thinning out at the top. -->
+        <path id="ring" fill-rule="evenodd" transform="rotate(-20 720 545)"
+            d="M270 545a450 150 0 1 0 900 0a450 150 0 1 0-900 0Z M295 523a425 116 0 1 0 850 0a425 116 0 1 0-850 0Z"/>
+        <!-- A gap where the ring passes behind the mark. -->
+        <mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="1500" height="1200">
+            <rect width="1500" height="1200" fill="#fff"/>
+            <use href="#check" stroke="#000" stroke-width="36" stroke-linejoin="round"/>
+            <use href="#bolt" stroke="#000" stroke-width="36" stroke-linejoin="round"/>
+        </mask>
+    </defs>
+    <use href="#ring" fill="#e13dff" mask="url(#behind)"/>
+    <use href="#check" fill="#fff"/>
+    <use href="#bolt" fill="#79cff4"/>
+</svg>

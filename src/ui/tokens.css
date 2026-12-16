@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    color-scheme: dark;
+
+    --lm-bg: #080b11;
+    --lm-bg-deep: #05070b;
+    --lm-bg-band: #0d1522;
+    --lm-surface: #141a25;
+    --lm-surface-2: #1b2331;
+    --lm-surface-3: #232d3e;
+    --lm-glass: rgba(14, 18, 27, 0.82);
+    --lm-line: rgba(var(--lm-brand-rgb), 0.13);
+    --lm-line-strong: rgba(var(--lm-brand-rgb), 0.24);
+    --lm-stroke: rgba(var(--lm-brand-rgb), 0.38);
+    --lm-placeholder: rgba(var(--lm-brand-rgb), 0.55);
+    --lm-ctl-bg: rgba(8, 12, 19, 0.6);
+    --lm-ctl-hover: rgba(var(--lm-brand-rgb), 0.06);
+    --lm-menu-hover: rgba(var(--lm-brand-rgb), 0.1);
+    --lm-cell: rgba(var(--lm-brand-rgb), 0.04);
+
+    --lm-text: #f3f6fb;
+    --lm-text-2: #aeb8c9;
+    --lm-text-3: #758196;
+
+    --lm-brand: #79cff4;
+    --lm-brand-rgb: 121, 207, 244;
+    --lm-bg-rgb: 8, 11, 17;
+    --lm-deep-rgb: 5, 8, 14;
+    --lm-shade-rgb: 10, 14, 22;
+    --lm-primary: #79cff4;
+    --lm-primary-hi: #b4e7fc;
+    --lm-primary-lo: #45ade0;
+    --lm-on-primary: #03141c;
+    --lm-live: #ff3b55;
+    --lm-new: #6ee83a;
+    --lm-gold: #f4c542;
+    --lm-youtube: #ff0000;
+    --lm-legend: #ff9d2e;
+    --lm-violet: #b06bff;
+
+    --lm-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --lm-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --lm-radius: 10px;
+    --lm-radius-lg: 16px;
+    --lm-gutter: clamp(20px, 4.5vw, 72px);
+    --lm-gap: clamp(16px, 1.8vw, 24px);
+    --lm-max: 1440px;
+    --lm-header-h: 72px;
+    --lm-safe-top: max(env(safe-area-inset-top), var(--lm-native-top, 0px));
+    --lm-safe-bottom: max(env(safe-area-inset-bottom), var(--lm-native-bottom, 0px));
+
+    --lm-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    --lm-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    min-height: 100%;
+    overflow-x: clip;
+}
+
+body {
+    background: var(--lm-bg);
+    color: var(--lm-text);
+    font-family: var(--lm-font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    color: inherit;
+}
+
+::selection {
+    background: rgba(var(--lm-brand-rgb), 0.4);
+}

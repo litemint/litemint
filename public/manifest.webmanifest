@@ -1,0 +1,28 @@
+{
+    "id": "/",
+    "name": "Litemint App",
+    "short_name": "Litemint",
+    "description": "Your gateway to a new frontier in gaming, where true ownership, open markets and lasting achievements are in your hands.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#080b11",
+    "theme_color": "#080b11",
+    "categories": ["games", "entertainment"],
+    "launch_handler": { "client_mode": "navigate-existing" },
+    "icons": [
+        { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "screenshots": [
+        { "src": "/screenshots/phone-home.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "Home" },
+        { "src": "/screenshots/phone-esports.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "Esports" },
+        { "src": "/screenshots/phone-shop.webp", "sizes": "1080x1920", "type": "image/webp", "form_factor": "narrow", "label": "Shop" },
+        { "src": "/screenshots/desktop-home.webp", "sizes": "1920x1080", "type": "image/webp", "form_factor": "wide", "label": "Home" }
+    ],
+    "shortcuts": [
+        { "name": "Esports", "url": "/esports", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+        { "name": "Shop", "url": "/shop", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    ]
+}

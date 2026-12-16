@@ -1,57 +1,10 @@
-# Packages #
-############
-# it's better to unpack these files and commit the raw source
-# git has its own built in compression methods
-*.7z
-*.dmg
-*.gz
-*.iso
-*.jar
-*.rar
-*.tar
-*.zip
-help/*
-
-# Dev env #
-############
-bin
-bld
-debug
-/.vs
-images
-*.jsproj
-*.user
-*.sln
-*.pfx
-*.appxmanifest
-*.html
-js/config_debug.js
-node_modules/*
-package-lock.json
-compiler.jar
-compressor.jar
-build-dev.sh
-
-# Logs and databases #
-######################
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
 *.log
-*.sql
-*.sqlite
-
-# Html files #
-######################
-!test/unittests.html
-!flavors/pepper.html
-!flavors/spear.html
-
-# OS generated files #
-######################
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-ngrok.exe
-test.php
+temp/
+server/
+design/

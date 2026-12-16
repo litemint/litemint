@@ -1,0 +1,68 @@
+lm-header {
+    display: block;
+}
+
+.legal {
+    padding: calc(var(--lm-header-h) + 16px + clamp(40px, 6vw, 72px)) var(--lm-gutter) 0;
+}
+
+.legal article {
+    max-width: 860px;
+    margin: 0 auto;
+    color: var(--lm-text-2);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+.legal h1 {
+    margin: 0 0 8px;
+    color: var(--lm-text);
+    font-family: var(--lm-display);
+    font-size: clamp(29.5px, 4.6vw, 46px);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.legal .updated {
+    margin-bottom: 32px;
+    color: var(--lm-brand);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.legal h3 {
+    margin: 40px 0 12px;
+    color: var(--lm-text);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.legal p {
+    margin: 0 0 16px;
+}
+
+.legal ul {
+    margin: 0 0 16px;
+    padding-left: 22px;
+}
+
+.legal li {
+    margin-bottom: 6px;
+}
+
+.legal li::marker {
+    color: var(--lm-brand);
+}
+
+.legal a {
+    color: var(--lm-brand);
+}
+
+.legal h1 + p:not(.updated) {
+    margin-top: 24px;
+}

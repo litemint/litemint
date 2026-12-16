@@ -1,85 +1,29 @@
-<h1 align="left"><a href="https://litemint.com" target="_blank" rel="noopener noreferrer"><img align=left width="75" src="https://cdn.litemint.com/static/logosmall.png" alt="Litemint logo">Litemint</a></h1>
+# Litemint
 
-[![GitHub license](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/litemint/litemint/blob/master/LICENSE)
+Official repo for [litemint.com](https://litemint.com), [app.litemint.com](https://app.litemint.com). Built with [Vite](https://vite.dev) and [Lit](https://lit.dev).
 
-> Forge your legacy.
+## Run it
 
-[app.litemint.com](https://app.litemint.com) is a bespoke, open-source, non-custodial Stellar wallet built for gamers and digital collectors.
+Node.js 20 or later.
 
-It offers true asset ownership, peer-to-peer payments, and native support for collectibles and NFTs on the Stellar blockchain.
+```bash
+npm install
+cp .env.example .env
+npm run dev          # litemint.com on :5190
+npm run dev:app      # app.litemint.com on :5191
+```
 
-## Accounts
-- Fully **non-custodial** — private keys never leave your device
-- Compatible with all mainstream stellar services and hardware wallets
-- Mnemonic recovery using [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
-- Deterministic key derivation via [SLIP-0010](https://github.com/satoshilabs/slips/blob/master/slip-0010.md) and [SEP-0005](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0005.md)
-- Accounts can be recovered or imported independently of Litemint
+`VITE_HUB_URL` in `.env` is the API the pages read from (content, live battles, accounts).
 
-## Collectibles
-- Send and receive any Stellar asset or NFT
-- Peer-to-peer trading via the Stellar DEX (SDEX)
-- Supports all stellar assets including USDC and more.
-- Secure, protocol-native, and easy to use
+## Build
 
-### Links
+```bash
+npm run build:site     # dist/site
+npm run build:app      # dist/app
+npm run build:android  # dist/android, relative paths for the Android WebView
+npm run build          # all three
+```
 
-- Website: https://litemint.com/
-- Discord: https://litemint.gg
-- X (Twitter): https://twitter.com/LitemintHQ
-- Facebook: https://www.facebook.com/litemint
-- Youtube: https://www.youtube.com/litemint
-- Wallet Web App: https://app.litemint.com/
-- Blog: https://blog.litemint.com/
+## License
 
-## Building It Yourself
-
-### Dependencies
-
-The build process uses the [Google Closure Compiler](https://github.com/google/closure-compiler) and [YUI Compressor](https://github.com/yui/yuicompressor) which require [Java 8 or higher](https://www.java.com/). Follow their respective links for installation instructions.
-
-Optionally, you can install [jsdoc](https://github.com/jsdoc3/jsdoc) if you want the build script to generate the code documentation.
-
-### Build Script
-
-1. Download the latest Litemint [source](https://github.com/litemint/litemint/releases) from releases.
-
-2. Export the compiler and compressor paths. On the command line, run the following commands:
-   ```shell
-   export COMPILER=path/to/closure-compiler.jar
-   export COMPRESSOR=path/to/yui-compressor.jar
-   ```
-   Alternatively, you can use the `--compiler` and `--compressor` command line flags (see example below).
-
-3. At the root of this project, run the following command (by default, the release build is copied to the `dist/` folder):
-   ```shell
-   ./build.sh
-   ```
-   Or use the following command to use your debug build configuration and generate the output to `debug/` folder:
-   ```shell
-   ./build.sh --debug --out=debug
-   ```
-   Or use the following command to build and generate the [jsdoc](https://github.com/jsdoc3/jsdoc) documentation (jsdoc must be in the path):
-   ```shell
-   ./build.sh --jsdoc=doc
-   ```
-   Or use the following command to specify the compiler and compressor paths:
-   ```shell
-   ./build.sh --compiler=path/to/closure-compiler.jar --compressor=path/to/yui-compressor.jar
-   ```
-   
-## Contributing
-
-Contributions are welcome.
-
-Development on Litemint happens directly on this GitHub repository and external contributors are welcome to send [pull requests](https://help.github.com/articles/about-pull-requests) which will be reviewed and discussed.
-
-Please take a look at the [Code of Conduct](https://github.com/litemint/litemint/blob/master/CONTRIB.md) to learn more.
-
-## Litemint License
-
-Litemint source code is released under the [MIT License](https://github.com/litemint/litemint/blob/master/LICENSE).
-
-Copyright (c) 2021 Frederic Rezeau, aka 오경진<br />
-Copyright (c) 2021 Litemint LLC
-
-> LITEMINT LLC owns all Litemint-related trademarks, service marks, and graphic logos and the names of all Litemint projects are trademarks of LITEMINT LLC.
+MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

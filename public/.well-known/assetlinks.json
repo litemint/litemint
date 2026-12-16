@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.litemint.app",
+      "sha256_cert_fingerprints":
+        ["83:D3:55:DD:12:0E:83:18:C2:98:DB:1B:8E:48:37:32:47:B5:C1:68:9B:28:A2:41:8F:68:6C:1A:06:0F:18:7B"]
+    }
+  }
+]
