@@ -31,7 +31,8 @@ class LmQuestion extends LitElement {
         mode: { state: true },
         amount: { state: true },
         busy: { state: true },
-        error: { state: true }
+        error: { state: true },
+        shared: { state: true }
     };
 
     static styles = [reset, buttons, diamond, css`
@@ -95,6 +96,38 @@ class LmQuestion extends LitElement {
         }
         .head .in {
             margin-left: auto;
+        }
+        .card {
+            --pad: 18px;
+            position: relative;
+        }
+        :host([featured]) .card {
+            --pad: clamp(18px, 3cqw, 26px);
+        }
+        .head {
+            padding-right: 34px;
+        }
+        .share {
+            position: absolute;
+            top: calc(var(--pad) - 4px);
+            right: calc(var(--pad) - 7px);
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: var(--lm-text-3);
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+        .share:hover {
+            background: var(--lm-menu-hover);
+            color: var(--lm-brand);
+        }
+        .share.done {
+            color: var(--lm-brand);
         }
         h3 {
             font-family: var(--lm-display);
@@ -469,6 +502,15 @@ class LmQuestion extends LitElement {
             :host([featured]) .card.open {
                 grid-template-columns: minmax(0, 1fr) 300px;
             }
+            :host([featured]) .card.open:has(.ticket) .head {
+                padding-right: 0;
+            }
+            :host([featured]) .card.open .ticket .pick {
+                padding-right: 34px;
+            }
+            :host([featured]) .card.open:has(.ticket) .share {
+                right: 13px;
+            }
             :host([featured]) .ticket {
                 padding: clamp(18px, 3cqw, 26px) 20px;
                 box-shadow: inset 1px 0 0 var(--lm-line);
@@ -666,6 +708,21 @@ class LmQuestion extends LitElement {
             </span>`;
     }
 
+    // The share link: the native sheet where there is one, else the clipboard.
+    async #share(q) {
+        const url = `${window.location.origin}/q/${q.id}`;
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: q.text, url });
+                return;
+            }
+            await navigator.clipboard.writeText(url);
+            this.shared = true;
+            setTimeout(() => { this.shared = false; }, 2000);
+        } catch {
+        }
+    }
+
     render() {
         const q = this.#question;
         if (!q) {
@@ -677,6 +734,7 @@ class LmQuestion extends LitElement {
         const [, hash] = Object.entries(q.transactions ?? {}).pop() ?? [];
         return html`
             <article class="card ${open ? 'open' : ''}">
+                <button class="share ${this.shared ? 'done' : ''}" title="Share" aria-label="Share" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => { e.stopPropagation(); this.#share(q); }}>${this.shared ? icons.check(18) : icons.share(18)}</button>
                 <div class="info">
                     <div class="head">
                         ${open ? html`<span class="badge green">Open</span><span>locks in <span class="timer">${clock(q.deadline - now)}</span></span>`

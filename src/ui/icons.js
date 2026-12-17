@@ -25,6 +25,7 @@ export const icons = {
     close: (size) => icon(svg`<path d="M6 6l12 12M18 6 6 18"/>`, size),
     wallet: (size) => icon(svg`<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>`, size),
     logout: (size) => icon(svg`<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>`, size),
+    share: (size) => icon(svg`<path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>`, size),
     copy: (size) => icon(svg`<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>`, size),
     check: (size) => icon(svg`<path d="M20 6 9 17l-5-5"/>`, size),
     eye: (size) => icon(svg`<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>`, size),

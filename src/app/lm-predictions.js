@@ -869,6 +869,7 @@ class LmPredictions extends LitElement {
     constructor() {
         super();
         this.index = 0;
+        this.linked = Number(new URLSearchParams(window.location.search).get('q')) || 0; // The question a share link opened.
         this.details = false;
         this.how = false;
         this.claiming = false;
@@ -1020,7 +1021,8 @@ class LmPredictions extends LitElement {
         const rest = predictions.questions
             .filter((question) => question !== first)
             .sort((a, b) => order(a) - order(b) || b.players - a.players || b.volume - a.volume);
-        const picks = (first ? [first, ...rest] : rest).slice(0, HIGHLIGHTS);
+        const linked = predictions.questions.find(({ id }) => id === this.linked);
+        const picks = [...new Set([linked, first, ...rest].filter(Boolean))].slice(0, HIGHLIGHTS);
         if (!picks.length) {
             return nothing;
         }
