@@ -24,7 +24,7 @@
     "preview": "vite preview --mode site"
   },
   "dependencies": {
-    "@creit.tech/stellar-wallets-kit": "^1.9.2",
+    "@creit.tech/stellar-wallets-kit": "^2.8.0",
     "@google/model-viewer": "4.4.0",
     "@scure/bip39": "^2.4.0",
     "@stellar/stellar-base": "^15.0.0",
