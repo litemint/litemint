@@ -37,6 +37,12 @@ const place = (n) => `${n}${(n % 100 > 10 && n % 100 < 14) ? 'th' : ['th', 'st',
 const share = (bps) => `${bps / 100}%`;
 const open = ({ status, deadline }) => status === 'posted' && Date.now() / 1000 < deadline;
 const settled = ({ status }) => status === 'resolved' || status === 'void';
+const signed = (amount) => (amount ? `${amount < 0 ? '−' : '+'}${flex(Math.abs(amount))}` : '0');
+const trend = (amount) => (amount > 0 ? 'up' : amount < 0 ? 'down' : '');
+const HELP = {
+    stake: 'At stake: the Flex this player has on questions that are not settled yet.',
+    score: 'Score: what this player has won or lost so far. It counts the settled questions, plus how their open predictions are doing right now, so it moves as the odds move.'
+};
 const STATES = { Open: open, Locked: (question) => !open(question) && !settled(question), Resolved: settled };
 const order = (question) => (open(question) ? 0 : question.status === 'posted' ? 2 : 1);
 
@@ -47,6 +53,7 @@ class LmPredictions extends LitElement {
         claiming: { state: true },
         all: { state: true },
         more: { state: true },
+        help: { state: true },
         how: { state: true },
         category: { state: true },
         status: { state: true }
@@ -432,10 +439,61 @@ class LmPredictions extends LitElement {
             flex: 1;
         }
         .board.stakes li {
-            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-columns: 34px minmax(0, 1fr) 76px 68px;
+            gap: 2px 8px;
         }
-        .board.stakes .wins {
-            grid-column: 1 / -1;
+        .board.stakes .head {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 76px 68px;
+            gap: 8px;
+            padding-right: 16px;
+        }
+        .board.stakes .head span {
+            color: var(--lm-text-3);
+            font-size: 12px;
+            text-align: right;
+        }
+        .board.stakes .ask {
+            position: relative;
+            width: 15px;
+            height: 15px;
+            margin-left: 5px;
+            padding: 0;
+            border: 1px solid var(--lm-text-3);
+            border-radius: 50%;
+            background: none;
+            color: var(--lm-text-3);
+            font: inherit;
+            font-size: 10px;
+            line-height: 13px;
+            text-align: center;
+            vertical-align: 1px;
+            cursor: pointer;
+        }
+        .board.stakes .ask::after {
+            content: '';
+            position: absolute;
+            inset: -10px;
+        }
+        .board.stakes .ask[aria-expanded="true"] {
+            border-color: var(--lm-brand);
+            color: var(--lm-brand);
+        }
+        .board.stakes .explain {
+            margin: 0;
+            padding: 10px 16px;
+            background: rgba(var(--lm-brand-rgb), 0.08);
+            color: var(--lm-text-2);
+            font-size: 13px;
+            line-height: 1.45;
+            cursor: pointer;
+        }
+        .board.stakes .pos {
+            grid-row: auto;
+        }
+        .board.stakes .num {
+            font-size: 13px;
+            text-align: right;
         }
         .latest {
             margin-top: var(--lm-space, 20px);
@@ -646,7 +704,6 @@ class LmPredictions extends LitElement {
             .stack {
                 position: sticky;
                 top: calc(var(--lm-head, 64px) + var(--lm-safe-top) + var(--lm-section, 40px));
-                grid-template-rows: 1fr 1fr;
                 max-height: calc(100dvh - var(--lm-head, 64px) - var(--lm-safe-top) - 2 * var(--lm-section, 40px));
             }
             .board ol {
@@ -656,7 +713,6 @@ class LmPredictions extends LitElement {
         }
         @media (min-width: 700px) and (max-width: 1199px) {
             .stack {
-                grid-template-columns: 1fr 1fr;
                 grid-auto-rows: auto;
             }
         }
@@ -874,6 +930,7 @@ class LmPredictions extends LitElement {
         this.how = false;
         this.claiming = false;
         this.all = false;
+        this.help = '';
         this.onChange = () => this.requestUpdate();
     }
 
@@ -1078,33 +1135,41 @@ class LmPredictions extends LitElement {
     }
 
     #board() {
+        const final = predictions.questions.length > 0 && predictions.questions.every(settled);
         return html`
             <aside class="rail">
                 <div class="stack">
-                    ${this.#stakes()}
-                    ${this.#prizes()}
+                    ${final ? this.#prizes() : this.#stakes()}
                 </div>
             </aside>`;
     }
 
     #stakes() {
         const own = session.user?.id;
+        const { players } = predictions.tournament;
         const cap = window.innerWidth < 700 ? 5 : TOP;
-        const rows = predictions.standings.filter(({ play }) => play > 0).sort((a, b) => b.play - a.play);
+        const rows = predictions.standings.filter(({ play, result }) => play > 0 || result !== 0)
+            .map((entry) => ({ ...entry, score: entry.result + entry.worth - entry.play }))
+            .sort((a, b) => b.score - a.score || b.play - a.play)
+            .map((entry, index) => ({ ...entry, index }));
         const shown = this.more ? rows : rows.filter(({ id }, index) => index < cap || id === own);
         return html`
             <div class="box board stakes">
-                <div class="head"><b>Players</b></div>
+                <div class="head"><b>${flex(players)} ${players === 1 ? 'player' : 'players'}</b>${rows.length ? html`
+                    <span>At stake<button class="ask" aria-label="What At stake means" aria-expanded=${this.help === 'stake'} @click=${() => { this.help = this.help === 'stake' ? '' : 'stake'; }}>?</button></span>
+                    <span>Score<button class="ask" aria-label="What Score means" aria-expanded=${this.help === 'score'} @click=${() => { this.help = this.help === 'score' ? '' : 'score'; }}>?</button></span>` : ''}</div>
+                ${this.help && rows.length ? html`<p class="explain" @click=${() => { this.help = ''; }}>${HELP[this.help]}</p>` : ''}
                 <ol>
-                    ${repeat(shown, ({ id }) => id, ({ id, name, result, play }) => html`
+                    ${repeat(shown, ({ id }) => id, ({ id, name, play, score, index }) => html`
                         <li class=${id === own ? 'me' : ''} data-key=${`s-${id}`}>
+                            <span class="pos">${index + 1}</span>
                             <a class="name" href="${urls.armory}/${id}" target="_blank" rel="noopener">${name}</a>
-                            <span class="value"><i class="fx"></i>${flex(play)}</span>
-                            ${result ? html`<span class="wins"><span class="res ${result > 0 ? 'up' : 'down'}">${result > 0 ? '+' : '−'}${flex(Math.abs(result))}</span></span>` : ''}
+                            <span class="num">${flex(play)}</span>
+                            <span class="num res ${trend(score)}">${signed(score)}</span>
                         </li>`)}
                 </ol>
                 ${rows.length ? '' : html`<p class="empty">No Flex in play yet. The first prediction opens it.</p>`}
-                ${rows.length > shown.length || (this.more && rows.length > TOP) ? html`
+                ${rows.length > shown.length || (this.more && rows.length > cap) ? html`
                     <button class="all" @click=${() => { this.more = !this.more; }}>${this.more ? 'Show the top' : 'Show more'}</button>` : ''}
             </div>`;
     }
@@ -1131,7 +1196,7 @@ class LmPredictions extends LitElement {
                     ${me && session.user && !me.rank ? this.#mine() : ''}
                 </ol>
                 ${standings.length ? '' : html`<p class="empty">No results yet. The board fills as questions resolve.</p>`}
-                ${rows.length > shown.length || (this.all && rows.length > TOP) ? html`
+                ${rows.length > shown.length || (this.all && rows.length > cap) ? html`
                     <button class="all" @click=${() => { this.all = !this.all; }}>${this.all ? 'Show the top' : 'Show more'}</button>` : ''}
             </div>`;
     }
