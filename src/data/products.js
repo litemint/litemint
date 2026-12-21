@@ -43,6 +43,15 @@ export const games = [
         desc: 'Trustless arcade, skill proven onchain with zero-knowledge proofs'
     },
     {
+        id: 'reflx',
+        name: 'reflx.ai',
+        genre: 'Prediction tournaments',
+        icon: asset('games/reflx-mark.svg'),
+        url: 'https://reflx.ai',
+        platforms: ['web'],
+        desc: 'Prediction tournaments'
+    },
+    {
         id: 'games',
         name: 'Litemint Games',
         genre: 'Casual · Puzzles',
@@ -79,7 +88,7 @@ export const markets = [
         platforms: ['web'],
         desc: 'Buy, sell and collect on Stellar, Cyberbrawl items included',
         links: [
-            { name: 'Home', url: 'https://market.litemint.com/', glyph: 'house', desc: 'Buy, sell and collect on Stellar' },
+            { name: 'Collectibles', url: 'https://market.litemint.com/', glyph: 'house', desc: 'Buy, sell and collect on Stellar' },
             { name: 'Cyberbrawl Cards', url: 'https://market.litemint.com/search?q=cyberbrawl.io', glyph: 'cards', desc: 'Trade cards on Stellar' }
         ]
     }

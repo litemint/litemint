@@ -109,7 +109,7 @@ export class LmFooter extends LitElement {
                             <p>Forge your legacy.</p>
                             <a class="btn btn-sm" href="/#get-app">Get Litemint App</a>
                         </div>
-                        <div><h3>Games</h3><ul>${games.map(link)}</ul></div>
+                        <div><h3>Platform</h3><ul>${games.map(link)}</ul></div>
                         <div><h3>Cyberbrawl</h3><ul>${cyberbrawl.tools.map(link)}</ul></div>
                         <div><h3>Markets</h3><ul>${markets.map(link)}</ul></div>
                         <div><h3>Community</h3><ul class="social">${community.map((item) => html`

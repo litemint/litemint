@@ -18,9 +18,13 @@ import { prizeChip, list } from '@/ui/tournament.js';
 
 const esports = [
     { name: 'Tournaments', url: '/#esports', glyph: 'trophy' },
-    { name: 'Predictions', url: `${urls.app}/predictions`, glyph: 'chart' },
     { name: 'Battle Nexus', url: urls.nexus, glyph: 'swords' },
     { name: 'Hall of Legends', url: `${urls.nexus}/legends`, glyph: 'crown' }
+];
+
+const predict = [
+    { name: 'Litemint App', url: `${urls.app}/predictions`, icon: asset('brand/litemint-mark.svg') },
+    { name: 'reflx.ai', url: 'https://reflx.ai', icon: asset('games/reflx-mark.svg') }
 ];
 
 const about = [
@@ -498,6 +502,8 @@ export class LmHeader extends LitElement {
             <div class="col links">
                 <p class="col-title">Compete</p>
                 ${esports.map((item) => navLink(item, () => { this.open = null; }))}
+                <p class="col-title">Predictions</p>
+                ${predict.map((item) => navLink(item, () => { this.open = null; }))}
             </div>
             ${t || f ? html`
                 <div class="col featured">
@@ -542,9 +548,9 @@ export class LmHeader extends LitElement {
                 <div class="bar">
                     <a class="logo" href="/" aria-label="Litemint"><img src=${asset('brand/litemint.svg')} alt="Litemint" width="153" height="22"></a>
                     <nav aria-label="Main">
-                        ${this.menu('games', 'Gaming', this.gamesPanel())}
+                        ${this.menu('games', 'Play', this.gamesPanel())}
                         ${this.menu('esports', 'Compete', this.esportsPanel())}
-                        ${this.menu('markets', 'Markets', this.marketsPanel())}
+                        ${this.menu('markets', 'Trade', this.marketsPanel())}
                         ${this.menu('community', 'Community', this.communityPanel())}
                     </nav>
                     <div class="side">
@@ -568,6 +574,10 @@ export class LmHeader extends LitElement {
                             ${about.map((item) => navLink(item, () => { this.drawer = false; }))}
                             <a href="${urls.app}/shop" target="_blank" rel="noopener">Shop</a>
                             <a class="app-link" href="/#get-app" @click=${() => { this.drawer = false; }}>Get Litemint App</a>
+                        </div>
+                        <div class="col links">
+                            <p class="col-title">Predictions</p>
+                            ${predict.map((item) => navLink(item, () => { this.drawer = false; }))}
                         </div>
                         <div class="col links">
                             <p class="col-title">Community</p>
