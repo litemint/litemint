@@ -56,6 +56,7 @@ const insignia = (stars) => {
 
 export class LmFeed extends LitElement {
     static properties = {
+        short: { type: Boolean, reflect: true },
         rows: { state: true },
         earned: { state: true },
         tab: { state: true }
@@ -63,7 +64,11 @@ export class LmFeed extends LitElement {
 
     static styles = [reset, css`
         :host {
+            --hot: 220, 122, 228;
             display: block;
+        }
+        :host([short]) {
+            --hot: var(--lm-brand-rgb);
         }
         .panel {
             display: flex;
@@ -106,7 +111,7 @@ export class LmFeed extends LitElement {
             color: var(--lm-text);
         }
         .tab[aria-selected='true'] {
-            color: rgb(220, 122, 228);
+            color: rgb(var(--hot));
         }
         .tab::after {
             content: '';
@@ -115,7 +120,7 @@ export class LmFeed extends LitElement {
             right: 0;
             bottom: -1px;
             height: 2px;
-            background: rgb(220, 122, 228);
+            background: rgb(var(--hot));
             transform: scaleX(0);
             transition: transform 0.35s var(--lm-ease);
         }
@@ -187,8 +192,8 @@ export class LmFeed extends LitElement {
         }
         @keyframes lit {
             0%, 20% {
-                background: rgba(220, 122, 228, 0.16);
-                box-shadow: inset 3px 0 0 rgb(220, 122, 228), inset 0 -1px 0 var(--lm-line);
+                background: rgba(var(--hot), 0.16);
+                box-shadow: inset 3px 0 0 rgb(var(--hot)), inset 0 -1px 0 var(--lm-line);
             }
             100% {
                 background: transparent;
@@ -258,7 +263,7 @@ export class LmFeed extends LitElement {
             gap: 2px;
         }
         .vs b {
-            color: rgb(220, 122, 228);
+            color: rgb(var(--hot));
             font-size: 11px;
             font-weight: 500;
             text-transform: uppercase;
@@ -341,6 +346,34 @@ export class LmFeed extends LitElement {
             color: var(--lm-text-2);
             font-size: 13px;
         }
+        .heading {
+            font-family: var(--lm-display);
+            color: rgb(var(--hot));
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .go {
+            display: flex;
+            align-items: center;
+            height: 30px;
+            margin: 0 -6px 0 auto;
+            padding: 0 14px;
+            border-radius: 4px;
+            background: var(--lm-play);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.25s;
+        }
+        .go:hover {
+            background: color-mix(in srgb, var(--lm-play) 82%, #fff);
+        }
+        :host([short]) ul.brawled:not(.moving) li:nth-child(n + 4),
+        :host([short]) ul.brawled li:nth-child(n + 5) {
+            display: none;
+        }
         @media (max-width: 1199px) {
             ul.brawled:not(.moving) li:nth-child(n + 4),
             ul.brawled li:nth-child(n + 5) {
@@ -359,6 +392,7 @@ export class LmFeed extends LitElement {
 
     constructor() {
         super();
+        this.short = false;
         this.rows = null;
         this.earned = null;
         this.tab = 'brawled';
@@ -402,6 +436,10 @@ export class LmFeed extends LitElement {
         this.#fit();
     }
 
+    get #narrow() {
+        return this.short || matchMedia(NARROW).matches;
+    }
+
     #fit() {
         const ul = this.renderRoot.querySelector('ul');
         const head = this.renderRoot.querySelector('.head');
@@ -413,7 +451,7 @@ export class LmFeed extends LitElement {
             ul.style.maxHeight = '';
             return;
         }
-        if (matchMedia(NARROW).matches) {
+        if (this.#narrow) {
             ul.style.maxHeight = this.tab === 'earned' ? `${3 * row.offsetHeight}px` : '';
             return;
         }
@@ -433,6 +471,9 @@ export class LmFeed extends LitElement {
     }
 
     async #pollEarned() {
+        if (this.short) {
+            return;
+        }
         clearTimeout(this.earnedTimer);
         this.earnedTimer = setTimeout(() => this.#pollEarned(), EARNED_POLL_MS + Math.random() * 10000);
         let list;
@@ -506,7 +547,7 @@ export class LmFeed extends LitElement {
             return;
         }
         const ul = this.renderRoot.querySelector('ul');
-        const full = this.rows.length >= (matchMedia(NARROW).matches ? 3 : SHOWN);
+        const full = this.rows.length >= (this.#narrow ? 3 : SHOWN);
         if (ul && full) {
             ul.style.height = `${ul.offsetHeight}px`;
             ul.classList.add('moving');
@@ -562,10 +603,11 @@ export class LmFeed extends LitElement {
             <section class="panel" aria-live="polite">
                 <header class="head">
                     <i class="dot" aria-hidden="true"></i>
+                    ${this.short ? html`<h2 class="heading">Just Brawled</h2><a class="go" href=${urls.play} target="_blank" rel="noopener">Play</a>` : html`
                     <div class="tabs" role="tablist">
                         <button class="tab" role="tab" aria-selected=${brawled ? 'true' : 'false'} @click=${() => this.#show('brawled')}>Just Brawled</button>
                         <button class="tab" role="tab" aria-selected=${brawled ? 'false' : 'true'} @click=${() => this.#show('earned')}>Just Earned</button>
-                    </div>
+                    </div>`}
                 </header>
                 ${empty ? html`<p class="empty">${brawled ? 'The arena is quiet.' : 'Nothing earned yet.'}</p>` : ''}
                 ${brawled ? '' : html`
@@ -587,6 +629,7 @@ export class LmFeed extends LitElement {
                             </li>`;
                     })}
                 </ul>
+                <slot></slot>
             </section>`;
     }
 }

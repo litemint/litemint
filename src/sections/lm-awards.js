@@ -15,6 +15,7 @@ const local = (path) => (path?.startsWith('/') ? asset(path) : path);
 
 export class LmAwards extends LitElement {
     static properties = {
+        slim: { type: Boolean, reflect: true },
         awards: { state: true }
     };
 
@@ -134,10 +135,43 @@ export class LmAwards extends LitElement {
                 border-radius: 0 0 var(--lm-radius-lg) 0;
             }
         }
+        :host([slim]) .section-head {
+            display: none;
+        }
+        :host([slim]) .board {
+            border-radius: var(--lm-radius);
+        }
+        :host([slim]) .award {
+            gap: 4px;
+            min-height: 0;
+            padding: 16px 18px;
+        }
+        :host([slim]) .award::after {
+            border-radius: 0;
+        }
+        :host([slim]) .kicker {
+            font-size: 11px;
+        }
+        :host([slim]) .title {
+            font-size: min(18px, 13cqw);
+        }
+        :host([slim]) .detail {
+            font-size: 13px;
+        }
+        :host([slim]) .logos {
+            order: -1;
+            min-height: 28px;
+            margin: 0 0 8px;
+            padding: 0;
+        }
+        :host([slim]) .logo img {
+            height: calc(var(--h) * 0.72);
+        }
     `];
 
     constructor() {
         super();
+        this.slim = false;
         this.awards = [];
     }
 

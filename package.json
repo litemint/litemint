@@ -17,10 +17,12 @@
   "scripts": {
     "dev": "vite --mode site",
     "dev:app": "vite --mode app",
-    "build": "npm run build:site && npm run build:app && npm run build:android",
+    "dev:games": "vite --mode games",
+    "build": "npm run build:site && npm run build:app && npm run build:android && npm run build:games",
     "build:site": "vite build --mode site",
     "build:app": "vite build --mode app",
     "build:android": "vite build --mode android",
+    "build:games": "vite build --mode games",
     "preview": "vite preview --mode site"
   },
   "dependencies": {

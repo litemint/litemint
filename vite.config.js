@@ -17,7 +17,8 @@ const siteOnly = ['og-image.png', 'googleb1dc2fbad19bc6cb.html', 'robots.txt', '
 const targets = {
     site: { root: 'src/site', outDir: 'dist/site', base: '/', port: 5190, pages: ['index.html', 'terms/index.html', 'privacy/index.html'] },
     app: { root: 'src/app', outDir: 'dist/app', base: '/', port: 5191 },
-    android: { root: 'src/app', outDir: 'dist/android', base: './', port: 5192 }
+    android: { root: 'src/app', outDir: 'dist/android', base: './', port: 5192 },
+    games: { root: 'src/games', outDir: 'dist/games', base: '/', port: 5193, hub: 'https://connect.litemint.com' }
 };
 
 export default defineConfig(({ mode }) => {
@@ -48,7 +49,7 @@ export default defineConfig(({ mode }) => {
             port: target.port,
             host: true,
             allowedHosts,
-            proxy: { '/api': 'http://localhost:5199' }
+            proxy: { '/api': { target: target.hub ?? 'http://localhost:5199', changeOrigin: true } }
         },
         build: {
             outDir: here(target.outDir),

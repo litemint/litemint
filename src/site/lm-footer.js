@@ -15,6 +15,11 @@ import { games, markets, community } from '@/data/products.js';
 const link = ({ name, url }) => html`<li><a href=${url} target="_blank" rel="noopener">${name}</a></li>`;
 
 export class LmFooter extends LitElement {
+    static properties = {
+        base: {},
+        logo: {}
+    };
+
     static styles = [reset, layout, buttons, css`
         :host {
             display: block;
@@ -98,6 +103,12 @@ export class LmFooter extends LitElement {
         }
     `];
 
+    constructor() {
+        super();
+        this.base = '';
+        this.logo = 'brand/litemint.svg';
+    }
+
     render() {
         const [cyberbrawl] = games;
         return html`
@@ -105,9 +116,9 @@ export class LmFooter extends LitElement {
                 <div class="wrap">
                     <div class="cols">
                         <div class="brand">
-                            <img src=${asset('brand/litemint.svg')} alt="Litemint" width="167" height="24">
+                            <img src=${asset(this.logo)} alt="Litemint" width="167" height="24">
                             <p>Forge your legacy.</p>
-                            <a class="btn btn-sm" href="/#get-app">Get Litemint App</a>
+                            <a class="btn btn-sm" href="${this.base}/#get-app">Get Litemint App</a>
                         </div>
                         <div><h3>Platform</h3><ul>${games.map(link)}</ul></div>
                         <div><h3>Cyberbrawl</h3><ul>${cyberbrawl.tools.map(link)}</ul></div>
@@ -118,8 +129,8 @@ export class LmFooter extends LitElement {
                     <div class="legal">
                         <span>© ${new Date().getFullYear()} Litemint LLC. All rights reserved.</span>
                         <nav>
-                            <a href="/privacy/">Privacy</a>
-                            <a href="/terms/">Terms</a>
+                            <a href="${this.base}/privacy/">Privacy</a>
+                            <a href="${this.base}/terms/">Terms</a>
                             <a href="mailto:happiness@litemint.com">Support</a>
                         </nav>
                     </div>

@@ -49,7 +49,7 @@ export const layout = css`
         padding: 0 var(--lm-gutter);
     }
     .section {
-        padding-top: clamp(48px, 7vw, 96px);
+        padding-top: var(--lm-section-top, clamp(48px, 7vw, 96px));
     }
     .section-head {
         display: flex;

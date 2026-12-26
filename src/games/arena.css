@@ -1,0 +1,14 @@
+/*
+    Copyright (c) 2026 LITEMINT LLC
+
+    This file is part of LITEMINT project.
+    Licensed under the MIT License.
+    Author: Fred Kyung-jin Rezeau (오경진 吳景振) <hello@kyungj.in>
+*/
+
+:root:root {
+    --lm-font: 'Exo 2', system-ui, sans-serif;
+    --lm-display: 'Orbitron', 'Exo 2', system-ui, sans-serif;
+    --lm-play: #a516f5;
+    --lm-radius: 2px;
+}

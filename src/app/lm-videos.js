@@ -9,6 +9,7 @@
 import { LitElement, html, css } from 'lit';
 import { reset, buttons } from '@/ui/styles.js';
 import { icons } from '@/ui/icons.js';
+import { social } from '@/ui/social.js';
 import { content } from '@/data/api.js';
 import { back } from '@/ui/back.js';
 import { dismissable } from '@/ui/dismiss.js';
@@ -16,8 +17,12 @@ import '@/ui/lm-swiper.js';
 
 const views = (n) => `${new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n)} views`;
 
+const CHANNEL = 'https://www.youtube.com/@litemint?sub_confirmation=1';
+
 class LmVideos extends LitElement {
     static properties = {
+        channel: { type: Boolean, reflect: true },
+        latest: { attribute: false },
         videos: { state: true },
         playing: { state: true },
         index: { state: true },
@@ -195,6 +200,72 @@ class LmVideos extends LitElement {
                 display: none;
             }
         }
+        :host([channel]) .under {
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .pager {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .channel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--lm-display);
+            font-size: 17px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: color 0.25s;
+        }
+        .channel:hover {
+            color: var(--lm-brand);
+        }
+        .channel svg {
+            flex: none;
+            color: var(--lm-youtube);
+        }
+        .channel span {
+            display: flex;
+            align-items: center;
+            height: 34px;
+            margin-left: 4px;
+            padding: 0 16px;
+            border-radius: 4px;
+            background: var(--lm-youtube);
+            color: #fff;
+            font-family: var(--lm-font);
+            font-size: 14px;
+        }
+        @container (min-width: 720px) {
+            :host([channel]) .rail {
+                --vw: calc((var(--cw) - 2 * var(--gap)) / 3);
+            }
+        }
+        @container (max-width: 560px) {
+            :host([channel]) .under {
+                flex-direction: column-reverse;
+            }
+            .channel {
+                justify-content: space-between;
+                font-size: 15px;
+                width: 100%;
+            }
+            .channel span {
+                margin-left: auto;
+            }
+        }
+        @container (max-width: 320px) {
+            .channel {
+                gap: 8px;
+                font-size: 12px;
+            }
+            .channel span {
+                margin-left: 0;
+                padding: 0 10px;
+            }
+        }
         .ghosts {
             display: flex;
             gap: var(--gap);
@@ -291,6 +362,8 @@ class LmVideos extends LitElement {
 
     constructor() {
         super();
+        this.channel = false;
+        this.latest = [];
         this.videos = [];
         this.playing = null;
         this.index = 0;
@@ -301,7 +374,7 @@ class LmVideos extends LitElement {
     connectedCallback() {
         super.connectedCallback();
         document.addEventListener('keydown', this.onKey);
-        content().then((data) => { this.videos = data?.videos ?? []; }).catch(() => {}).finally(() => { this.loaded = true; });
+        content().then((data) => { this.videos = [...data?.videos ?? [], ...(this.channel && (data?.latest ?? this.latest)) || []]; }).catch(() => {}).finally(() => { this.loaded = true; });
     }
 
     disconnectedCallback() {
@@ -342,7 +415,11 @@ class LmVideos extends LitElement {
                         </div>`)}
                 </div>
             </div>
-            <div class="under skel" aria-hidden="true"><i></i></div>`;
+            ${this.channel ? html`<div class="under">${this.#channel()}</div>` : html`<div class="under skel" aria-hidden="true"><i></i></div>`}`;
+    }
+
+    #channel() {
+        return html`<a class="channel" href=${CHANNEL} target="_blank" rel="noopener">${social('YouTube', 30)}youtube.com/litemint<span>Subscribe</span></a>`;
     }
 
     get #swiper() {
@@ -359,7 +436,7 @@ class LmVideos extends LitElement {
             return this.#ghosts();
         }
         if (!this.videos.length) {
-            return html``;
+            return this.channel ? html`<div class="under">${this.#channel()}</div>` : html``;
         }
         const current = this.videos.find((v) => v.id === this.playing);
         const pages = this.#pages();
@@ -380,14 +457,17 @@ class LmVideos extends LitElement {
                     </button>`)}
             </lm-swiper>
             </div>
-            ${pages > 1 ? html`
+            ${pages > 1 || this.channel ? html`
                 <div class="under">
+                    ${this.channel ? this.#channel() : ''}
+                    ${pages > 1 ? html`<div class="pager">
                     <button class="arrow" aria-label="Previous" ?disabled=${page === 0} @click=${() => this.#swiper.go(page - 1)}>${icons.left(18)}</button>
                     <div class="dots" role="tablist">
                         ${Array.from({ length: pages }, (_, i) => html`
                             <button role="tab" aria-label="Page ${i + 1}" aria-selected=${i === page ? 'true' : 'false'} @click=${() => this.#swiper.go(i)}></button>`)}
                     </div>
                     <button class="arrow" aria-label="Next" ?disabled=${page === pages - 1} @click=${() => this.#swiper.go(page + 1)}>${icons.right(18)}</button>
+                    </div>` : ''}
                 </div>` : ''}
             ${this.playing ? html`
                 <div class="lightbox" @click=${() => { this.playing = null; }}>

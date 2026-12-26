@@ -86,6 +86,7 @@ export class LmBoss extends LitElement {
         }
         .name {
             margin-top: 4px;
+            font-family: var(--lm-display);
             font-size: 20px;
             font-weight: 700;
             letter-spacing: 0.02em;
@@ -238,6 +239,10 @@ export class LmBoss extends LitElement {
             }
         };
         this.frame = requestAnimationFrame(step);
+    }
+
+    willUpdate() {
+        this.hidden = !this.boss;
     }
 
     render() {
