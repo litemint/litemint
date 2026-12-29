@@ -130,7 +130,7 @@ export class LmRail extends LitElement {
             ${this.heading ? html`<div class="section-head">
                 <div>
                     <h2 class="section-title">${this.heading}</h2>
-                    ${this.sub ? html`<p class="section-sub">${this.sub}</p>` : ''}
+                    ${this.sub ? html`<p class="section-sub">${this.sub}</p>` : html`<slot name="sub"></slot>`}
                 </div>
                 <div class="head-side">
                     <slot name="action"></slot>

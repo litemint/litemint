@@ -94,6 +94,11 @@ export const markets = [
     }
 ];
 
+export const blogs = [
+    { name: 'blog.litemint.com', url: 'https://blog.litemint.com' },
+    { name: 'kyungj.in', url: 'https://kyungj.in' }
+];
+
 export const community = [
     { name: 'Discord', url: 'https://litemint.gg' },
     { name: 'YouTube', url: 'https://www.youtube.com/litemint' },

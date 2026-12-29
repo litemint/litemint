@@ -10,6 +10,7 @@ import { LitElement, html, css } from 'lit';
 import { reset, layout, buttons, tiles } from '@/ui/styles.js';
 import { icons } from '@/ui/icons.js';
 import { content } from '@/data/api.js';
+import { blogs } from '@/data/products.js';
 import '@/ui/lm-rail.js';
 
 const views = (n) => `${new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n)} views`;
@@ -26,6 +27,15 @@ export class LmMedia extends LitElement {
     static styles = [reset, layout, buttons, tiles, css`
         :host([show='videos']) .section {
             padding-top: var(--lm-gap);
+        }
+        .blog {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--lm-brand);
+        }
+        .blog:hover {
+            color: var(--lm-text);
         }
         button.tile {
             width: 100%;
@@ -134,6 +144,7 @@ export class LmMedia extends LitElement {
     newsRail() {
         return html`
             <lm-rail heading="News & Blog">
+                <p slot="sub" class="section-sub"><a class="blog" href=${blogs[0].url} target="_blank" rel="noopener">${blogs[0].name} ${icons.external(14)}</a></p>
                 ${this.articles.map((a) => html`
                     <a class="tile" href=${a.url} target="_blank" rel="noopener">
                         <div class="tile-media"><img src=${a.image} alt="" loading="lazy"></div>

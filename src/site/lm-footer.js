@@ -10,7 +10,7 @@ import { asset } from '@/ui/asset.js';
 import { LitElement, html, css } from 'lit';
 import { reset, layout, buttons } from '@/ui/styles.js';
 import { social } from '@/ui/social.js';
-import { games, markets, community } from '@/data/products.js';
+import { games, markets, blogs, community } from '@/data/products.js';
 
 const link = ({ name, url }) => html`<li><a href=${url} target="_blank" rel="noopener">${name}</a></li>`;
 
@@ -55,6 +55,9 @@ export class LmFooter extends LitElement {
             font-weight: 600;
             letter-spacing: 0.1em;
             text-transform: uppercase;
+        }
+        h3.next {
+            margin-top: 28px;
         }
         li + li {
             margin-top: 8px;
@@ -122,7 +125,10 @@ export class LmFooter extends LitElement {
                         </div>
                         <div><h3>Platform</h3><ul>${games.map(link)}</ul></div>
                         <div><h3>Cyberbrawl</h3><ul>${cyberbrawl.tools.map(link)}</ul></div>
-                        <div><h3>Markets</h3><ul>${markets.map(link)}</ul></div>
+                        <div>
+                            <h3>Markets</h3><ul>${markets.map(link)}</ul>
+                            <h3 class="next">Blog</h3><ul>${blogs.map(link)}</ul>
+                        </div>
                         <div><h3>Community</h3><ul class="social">${community.map((item) => html`
                             <li><a href=${item.url} target="_blank" rel="noopener">${social(item.name, 18)}${item.name}</a></li>`)}</ul></div>
                     </div>
