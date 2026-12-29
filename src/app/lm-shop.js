@@ -28,7 +28,7 @@ const SHARD = asset('shop/gem.webp');
 const SHARD_TIP = 'Prestige currency used to unlock premium content';
 const PACK = asset('shop/pack.webp');
 
-const FEATURED = { name: 'VITAL//CORE', back: 19, art: cleanPosterUrl('event-posters07.png'), line: 'Every heartbeat echoes through eternity.', date: 'December 28' };
+const FEATURED = { name: 'VITAL//CORE', back: 19, art: cleanPosterUrl('event-posters07.png'), line: 'Every heartbeat echoes through eternity.', date: 'Rolling out' };
 let cardbacks;
 const loadCardbacks = () => (cardbacks ??= import(/* @vite-ignore */ `${urls.static}/lib/cyberbrawl-cardback.js`).catch(() => null));
 
