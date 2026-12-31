@@ -25,6 +25,7 @@ import { back } from '@/ui/back.js';
 import { dismissable } from '@/ui/dismiss.js';
 import { drawerStyles } from '@/ui/drawer.js';
 import { askForTransactions } from './security.js';
+import { loadRates, xlmValue, quoteText } from './quote.js';
 import { profileCard, profileStyles, faceOf } from '../profile.js';
 import '@/ui/lm-swiper.js';
 
@@ -60,6 +61,8 @@ class LmWallet extends LitElement {
         account: { state: true },
         infos: { state: true },
         metas: { state: true },
+        rates: { state: true },
+        values: { state: true },
         cardReady: { state: true },
         cardFailed: { state: true },
         modelReady: { state: true },
@@ -921,6 +924,12 @@ class LmWallet extends LitElement {
             color: var(--lm-text-3);
             font-size: 12px;
         }
+        .bal .worth {
+            margin-bottom: 6px;
+            color: var(--lm-text-2);
+            font-size: 14px;
+            font-variant-numeric: tabular-nums;
+        }
         .body.fixed {
             display: flex;
             flex-direction: column;
@@ -1719,6 +1728,16 @@ class LmWallet extends LitElement {
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        .held .what small {
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+        .held .what small svg {
+            flex: none;
+        }
+        .held .num small {
+            white-space: nowrap;
+        }
         .what small.ok {
             color: var(--lm-brand);
         }
@@ -2037,6 +2056,15 @@ class LmWallet extends LitElement {
             animation: spin 0.8s linear infinite;
         }
 
+        @media (max-width: 359px) {
+            .held {
+                gap: 7px;
+            }
+            .held .coin {
+                width: 32px;
+                height: 32px;
+            }
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -2052,6 +2080,8 @@ class LmWallet extends LitElement {
         this.dir = 'fwd';
         this.infos = {};
         this.metas = {};
+        this.rates = null;
+        this.values = {};
         this.ops = [];
         this.reserve = 0.5;
         this.tab = 'assets';
@@ -2324,6 +2354,8 @@ class LmWallet extends LitElement {
             this.account = account;
             this.reserve = reserve;
             this.ops = ops;
+            loadRates().then((rates) => { this.rates = rates; }).catch((err) => console.error('[Wallet]', err));
+            (account?.balances || []).forEach((b) => this.#lookupValue(b));
             this.#lookupAssets(wallet, account);
         } catch (err) {
             console.error('[Wallet]', err);
@@ -2331,17 +2363,36 @@ class LmWallet extends LitElement {
         }
     }
 
+    async #lookupValue(b) {
+        if (b.asset_type === 'liquidity_pool_shares' || !this.#settled(b) || this.#isCollectible(b) || !Number(b.balance)) {
+            return;
+        }
+        try {
+            const xlm = await xlmValue(assetOf(b), b.balance);
+            this.values = { ...this.values, [this.#key(b)]: { balance: b.balance, xlm } };
+        } catch (err) {
+            console.error('[Wallet]', err);
+        }
+    }
+
+    #worth(b) {
+        const value = this.values[this.#key(b)];
+        return value?.xlm && value.balance === b.balance && !this.#isCollectible(b) ? quoteText(value.xlm, this.rates) : '';
+    }
+
     #lookupAssets(wallet, account) {
         const todo = (account?.balances || []).filter((b) => b.asset_code && b.asset_issuer && !this.infos[`${b.asset_code}:${b.asset_issuer}`]);
         let next = 0;
         const found = {};
         const metas = {};
+        const fresh = [];
         const flush = () => {
             if (!this.infoFrame) {
                 this.infoFrame = requestAnimationFrame(() => {
                     this.infoFrame = 0;
                     this.infos = { ...this.infos, ...found };
                     this.metas = { ...this.metas, ...metas };
+                    fresh.splice(0).forEach((b) => this.#lookupValue(b));
                 });
             }
         };
@@ -2351,6 +2402,7 @@ class LmWallet extends LitElement {
                 try {
                     const key = `${b.asset_code}:${b.asset_issuer}`;
                     found[key] = await assetInfo(b.asset_code, b.asset_issuer);
+                    fresh.push(b);
                     flush();
                     if (found[key].nft) {
                         marketItem(b.asset_code, b.asset_issuer).then((meta) => {
@@ -2362,6 +2414,7 @@ class LmWallet extends LitElement {
                     }
                 } catch {
                     found[`${b.asset_code}:${b.asset_issuer}`] = { code: b.asset_code, issuer: b.asset_issuer, domain: '', verified: false };
+                    fresh.push(b);
                     flush();
                 }
             }
@@ -3111,11 +3164,13 @@ class LmWallet extends LitElement {
     #balanceCard(b, i = 0) {
         const native = b.asset_type === 'native';
         const code = b.asset_code || 'XLM';
+        const worth = this.#worth(b);
         return html`
             <div class="bal ${i === this.sel ? 'on' : ''}" @click=${() => i !== this.sel && this.renderRoot.querySelector('lm-swiper.bals')?.go(i)}>
                 <div class="bal-top">${this.#coin(b, 18)}<span class="what"><b>${this.#metaName(b) || code}${this.#tag(b)}</b>${this.#origin(b)}</span>
                     ${native || !this.wallet ? '' : html`<div class="opts amenu">${this.#menuButton(b, `rail:${this.#key(b)}`, (e) => this.#placeMenu(e))}</div>`}</div>
                 <p class="big">${this.#qty(b, b.balance)} <small>${code}</small></p>
+                ${worth ? html`<p class="worth">${worth}</p>` : ''}
                 <p class="free">${native ? `${amount(this.#free(b))} available · ${amount(reserveOf(this.account, this.reserve))} reserved` : `${this.#qty(b, this.#free(b))} available`}</p>
             </div>`;
     }
@@ -3140,13 +3195,14 @@ class LmWallet extends LitElement {
             const key = this.#key(b);
             const code = b.asset_code || 'XLM';
             const native = b.asset_type === 'native';
+            const worth = this.#worth(b);
             const open = this.assetMenu === key;
             const pick = () => { this.assetMenu = null; this.renderRoot.querySelector('lm-swiper.bals')?.go(k); };
             return html`
-                <div class="item tap ${k === this.sel ? 'on' : ''} ${open ? 'open' : ''}" style="--k:${k}" role="button" tabindex="0" @click=${pick} @keydown=${(e) => { if (e.key === 'Enter') pick(); }}>
+                <div class="item tap held ${k === this.sel ? 'on' : ''} ${open ? 'open' : ''}" style="--k:${k}" role="button" tabindex="0" @click=${pick} @keydown=${(e) => { if (e.key === 'Enter') pick(); }}>
                     ${this.#coin(b)}
                     <div class="what"><b>${code}</b>${this.#origin(b)}</div>
-                    <div class="num">${this.#qty(b, b.balance)}</div>
+                    <div class="num">${this.#qty(b, b.balance)}${worth ? html`<small>${worth}</small>` : ''}</div>
                     ${native ? html`<span class="ib ghost"></span>` : html`
                         <div class="opts amenu" @click=${(e) => e.stopPropagation()}>
                             ${this.#menuButton(b, key)}

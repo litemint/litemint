@@ -38,6 +38,18 @@ export const assetKey = (asset) => (asset.isNative?.() || asset.issuer === 'nati
 
 export const loadAccount = (address) => get(`/accounts/${address}`);
 
+export const sellValue = async (asset, amount) => {
+    const query = new URLSearchParams({
+        source_asset_type: asset.getAssetType(),
+        source_asset_code: asset.code,
+        source_asset_issuer: asset.issuer,
+        source_amount: amount,
+        destination_assets: 'native'
+    });
+    const found = (await get(`/paths/strict-send?${query}`))?._embedded?.records || [];
+    return found.length ? found.map((path) => path.destination_amount).sort((a, b) => Number(b) - Number(a))[0] : null;
+};
+
 export const baseReserve = async () => {
     const ledger = await get('/ledgers?order=desc&limit=1');
     return Number(ledger?._embedded?.records?.[0]?.base_reserve_in_stroops || 5000000) / 1e7;

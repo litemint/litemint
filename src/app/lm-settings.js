@@ -10,13 +10,17 @@ import { html, css } from 'lit';
 import { reset } from '@/ui/styles.js';
 import { icons } from '@/ui/icons.js';
 import { DrawerElement, drawerStyles } from '@/ui/drawer.js';
+import { dismissable } from '@/ui/dismiss.js';
 import { themes, currentTheme, applyTheme } from './themes.js';
 import { feeLevels, feeChoice, setFeeChoice, toXlm, fromXlm, MIN_FEE, MAX_FEE } from './wallet/fee.js';
+import { quoteCurrencies, quoteCurrency, setQuoteCurrency } from './wallet/quote.js';
 import { lockChoices, lockMinutes, setLockMinutes, askForTransactions, setAskForTransactions } from './wallet/security.js';
 
 class LmSettings extends DrawerElement {
     static properties = {
         theme: { state: true },
+        quote: { state: true },
+        picking: { state: true },
         fee: { state: true },
         feeText: { state: true },
         lockAfter: { state: true },
@@ -80,6 +84,123 @@ class LmSettings extends DrawerElement {
             background: var(--lm-menu-hover);
             box-shadow: inset 0 0 0 2px var(--lm-brand), 0 0 18px rgba(var(--lm-brand-rgb), 0.25);
             color: var(--lm-text);
+        }
+        .pick,
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            border: 0;
+            border-radius: 4px;
+            background: none;
+            color: var(--lm-text-3);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .pick {
+            min-height: 58px;
+            padding: 8px 14px 8px 12px;
+            border-radius: var(--lm-radius);
+            background: var(--lm-ctl-bg);
+            box-shadow: inset 0 0 0 1px var(--lm-stroke);
+            transition: box-shadow 0.25s;
+        }
+        .pick:hover {
+            box-shadow: inset 0 0 0 1px var(--lm-brand);
+        }
+        .option {
+            flex: none;
+            padding: 9px 8px;
+        }
+        .option:hover {
+            background: var(--lm-menu-hover);
+        }
+        .option[aria-checked='true'] {
+            background: rgba(var(--lm-brand-rgb), 0.08);
+            box-shadow: inset 0 0 0 1px rgba(var(--lm-brand-rgb), 0.4);
+            color: var(--lm-brand);
+        }
+        .symbol {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--lm-surface-3);
+            box-shadow: 0 0 0 1px var(--lm-line-strong);
+            color: var(--lm-brand);
+            font-size: 17px;
+            font-weight: 600;
+        }
+        .what {
+            flex: 1;
+            min-width: 0;
+        }
+        .what b {
+            display: block;
+            color: var(--lm-text);
+            font-size: 15px;
+        }
+        .what small {
+            color: var(--lm-text-3);
+            font-size: 12px;
+        }
+        .sheet-scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            background: rgba(3, 5, 9, 0.6);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .sheet-scrim.on {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sheet {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 11;
+            display: flex;
+            flex-direction: column;
+            max-height: 78%;
+            padding: 22px 20px calc(20px + var(--lm-safe-bottom));
+            border-radius: var(--lm-radius-lg) var(--lm-radius-lg) 0 0;
+            background: var(--lm-surface);
+            transform: translateY(102%);
+            transition: transform 0.42s var(--lm-ease);
+        }
+        .sheet.on {
+            box-shadow: 0 -1px 0 var(--lm-line-strong), 0 -30px 60px rgba(0, 0, 0, 0.5);
+            transform: none;
+        }
+        .sheet h4 {
+            flex: none;
+            margin-bottom: 14px;
+            font-family: var(--lm-display);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-height: 0;
+            margin: 0 -8px;
+            padding: 0 8px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
         }
         .shot {
             position: relative;
@@ -300,14 +421,32 @@ class LmSettings extends DrawerElement {
     constructor() {
         super();
         this.theme = currentTheme();
+        this.quote = quoteCurrency();
+        this.picking = false;
         this.fee = feeChoice();
         this.feeText = '';
         this.lockAfter = lockMinutes();
         this.askTx = askForTransactions();
     }
 
+    firstUpdated() {
+        super.firstUpdated();
+        dismissable(this, {
+            axis: 'y',
+            sheet: () => this.renderRoot.querySelector('.sheet'),
+            scrim: () => this.renderRoot.querySelector('.sheet-scrim'),
+            enabled: () => this.open && this.picking,
+            dismiss: () => { this.picking = false; }
+        });
+    }
+
+    closed() {
+        this.picking = false;
+    }
+
     opened() {
         this.theme = currentTheme();
+        this.quote = quoteCurrency();
         this.lockAfter = lockMinutes();
         this.askTx = askForTransactions();
         this.fee = feeChoice();
@@ -348,6 +487,33 @@ class LmSettings extends DrawerElement {
         applyTheme(id);
     }
 
+    #openQuotes() {
+        this.picking = true;
+        this.renderRoot.querySelector('.option[aria-checked="true"]')?.scrollIntoView({ block: 'nearest' });
+    }
+
+    #pickQuote(code) {
+        this.quote = code;
+        setQuoteCurrency(code);
+        this.picking = false;
+    }
+
+    #currency(c) {
+        return html`<span class="symbol" aria-hidden="true">${c.symbol}</span><span class="what"><b>${c.code}</b><small>${c.name}</small></span>`;
+    }
+
+    #quoteSheet() {
+        return html`
+            <div class="sheet-scrim ${this.picking ? 'on' : ''}" @click=${() => { this.picking = false; }}></div>
+            <div class="sheet ${this.picking ? 'on' : ''}" role="dialog" aria-label="Quote currency" ?inert=${!this.picking}>
+                <h4>Quote currency</h4>
+                <div class="options" role="radiogroup" aria-label="Quote currency">
+                    ${quoteCurrencies.map((c) => html`
+                        <button class="option" role="radio" aria-checked=${this.quote === c.code ? 'true' : 'false'} @click=${() => this.#pickQuote(c.code)}>${this.#currency(c)}${this.quote === c.code ? icons.check(18) : ''}</button>`)}
+                </div>
+            </div>`;
+    }
+
     render() {
         return html`
             ${this.shell('Settings', icons.settings(18), html`
@@ -362,6 +528,8 @@ class LmSettings extends DrawerElement {
                                 ${this.theme === t.id ? html`<span class="check">${icons.check(14)}</span>` : ''}
                             </button>`)}
                     </div>
+                    <p class="label fees"><b>Quote currency</b><small>On this device</small></p>
+                    <button class="pick" aria-haspopup="dialog" aria-expanded=${this.picking ? 'true' : 'false'} @click=${this.#openQuotes}>${this.#currency(quoteCurrencies.find((c) => c.code === this.quote))}${icons.down(16)}</button>
                     <p class="label fees"><b>Network fee</b><small>Stellar wallet</small></p>
                     <div class="feerow">
                         <div class="levels ${this.#feeLevel() === 'fast' ? 'right' : ''}" role="radiogroup" aria-label="Network fee">
@@ -385,7 +553,7 @@ class LmSettings extends DrawerElement {
                     <button class="onoff" role="switch" aria-checked=${this.askTx ? 'true' : 'false'} @click=${() => { this.askTx = !this.askTx; setAskForTransactions(this.askTx); }}>
                         Ask PIN for every transaction<span class="toggle" aria-hidden="true"></span>
                     </button>
-                </div>`)}`;
+                </div>`, this.#quoteSheet())}`;
     }
 }
 

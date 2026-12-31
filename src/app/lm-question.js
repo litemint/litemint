@@ -20,6 +20,33 @@ const TAKE_PERCENTS = [25, 50];
 const START_AMOUNT = 25;
 const CHART_WIDTH = 600;
 const CHART_HEIGHT = 160;
+const CHART_POINTS = 96;
+
+// The chances averaged over a trailing window, at evenly spaced times: a spike counts for as long as it lasted.
+function averaged(history, end, window) {
+    const start = history[0].time;
+    const sums = [history[0].odds.map(() => 0)];
+    for (let i = 1; i < history.length; i++) {
+        sums.push(sums[i - 1].map((sum, outcome) => sum + history[i - 1].odds[outcome] * (history[i].time - history[i - 1].time)));
+    }
+    const until = (time) => {
+        let [low, high] = [0, history.length - 1];
+        while (low < high) {
+            const middle = (low + high + 1) >> 1;
+            [low, high] = history[middle].time <= time ? [middle, high] : [low, middle - 1];
+        }
+        return sums[low].map((sum, outcome) => sum + history[low].odds[outcome] * (time - history[low].time));
+    };
+    return Array.from({ length: CHART_POINTS + 1 }, (_, index) => {
+        const time = start + ((end - start) * index) / CHART_POINTS;
+        const from = Math.max(start, time - window);
+        if (time <= from) {
+            return history[0].odds;
+        }
+        const [before, now] = [until(from), until(time)];
+        return now.map((sum, outcome) => (sum - before[outcome]) / (time - from));
+    });
+}
 
 const percent = (bps) => `${(bps / 100).toFixed(bps < 1000 ? 1 : 0)}%`;
 
@@ -604,12 +631,18 @@ class LmQuestion extends LitElement {
     #chart(q) {
         const history = predictions.histories.get(q.id) ?? [];
         const even = q.outcomes.map(() => Math.round(10000 / q.outcomes.length));
-        const points = [even, ...history.map(({ odds }) => odds), q.odds];
+        // A tournament with `smooth` draws the average over that percent of the question's life, ending on the chances now.
+        const { smooth } = predictions.tournament;
+        const end = history.length ? Math.max(history.at(-1).time, Math.min(Date.now() / 1000, q.deadline)) : 0;
+        const flat = smooth > 0 && history.length > 1 && end > history[0].time;
+        const points = flat
+            ? [...averaged(history, end, ((q.deadline - history[0].time) * smooth) / 100).slice(0, -1), q.odds]
+            : [even, ...history.map(({ odds }) => odds), q.odds];
         const top = Math.min(10000, Math.max(...points.flat()) + 800);
         const x = (index) => (index / (points.length - 1)) * CHART_WIDTH;
         const y = (bps) => CHART_HEIGHT - (bps / top) * CHART_HEIGHT;
         const line = (outcome) => points.map((odds, index) => (
-            index ? `H${x(index).toFixed(1)}V${y(odds[outcome]).toFixed(1)}` : `M0 ${y(odds[outcome]).toFixed(1)}`
+            index ? `${flat ? 'L' : 'H'}${x(index).toFixed(1)}${flat ? ' ' : 'V'}${y(odds[outcome]).toFixed(1)}` : `M0 ${y(odds[outcome]).toFixed(1)}`
         )).join('');
         const on = this.#outcome ?? q.odds.indexOf(Math.max(...q.odds));
         const live = q.status === 'posted' && Date.now() / 1000 < q.deadline;

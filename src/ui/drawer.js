@@ -241,6 +241,10 @@ export class DrawerElement extends LitElement {
         this.open = false;
         this.onDrawerKey = (e) => {
             if (e.key === 'Escape' && this.open) {
+                if (this.picking) {
+                    this.picking = false;
+                    return;
+                }
                 this.close();
             }
         };
@@ -263,7 +267,7 @@ export class DrawerElement extends LitElement {
             axis: 'x',
             sheet: () => this.renderRoot.querySelector('.drawer'),
             scrim: () => this.renderRoot.querySelector('.scrim'),
-            enabled: () => this.open,
+            enabled: () => this.open && !this.picking,
             dismiss: () => this.close()
         });
     }
@@ -274,6 +278,10 @@ export class DrawerElement extends LitElement {
         }
         if (this.open && !this.unback) {
             this.unback = back(() => {
+                if (this.picking) {
+                    this.picking = false;
+                    return false;
+                }
                 this.unback = null;
                 this.close();
                 return true;
